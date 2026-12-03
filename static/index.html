@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Рисуй и угадывай</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body data-screen="welcome">
+  <header class="top">
+    <div class="wrapper top-inner">
+      <a class="brand" href="/" aria-label="Рисуй и угадывай, главная">
+        <span class="brand-icon" aria-hidden="true">✏️</span>
+        <span class="brand-copy">
+          <strong>Рисуй <b>и</b> угадывай</strong>
+          <small>Онлайн-игра с друзьями</small>
+        </span>
+      </a>
+      <div class="top-tools">
+        <span class="top-note" id="top-note">2–5 игроков</span>
+        <div class="room-chip" id="header-room" hidden>
+          <div><span>Код комнаты</span><strong id="code"></strong></div>
+          <button class="icon-button" id="header-copy" type="button" title="Скопировать приглашение" aria-label="Скопировать приглашение">📋</button>
+        </div>
+        <button class="button exit-button" id="leave" hidden>Выйти <span aria-hidden="true">🚪</span></button>
+      </div>
+      <p class="header-status" id="header-status" role="status" hidden></p>
+    </div>
+  </header>
+
+  <main class="wrapper">
+    <p class="connection" id="connection" role="status" hidden>Связь с сервером прервалась. Переподключаемся…</p>
+
+    <section id="welcome" class="welcome">
+      <div class="welcome-copy">
+        <div class="illustration" aria-hidden="true"><span>🌲</span><span>🎨</span><span>🚩</span></div>
+        <h1>Рисуй<br><span>и угадывай</span></h1>
+        <p>Один рисует, остальные угадывают. Очко получает тот, кто первым назовёт слово.</p>
+      </div>
+      <form id="entry" class="card join-card">
+        <div class="card-heading"><h2 id="entry-title">Вход в игру</h2></div>
+        <label for="nickname">Ваш ник</label>
+        <input id="nickname" maxlength="24" placeholder="Ник или «Участник» по умолчанию" autocomplete="nickname">
+        <fieldset>
+          <legend>Выберите аватар</legend>
+          <div id="avatars" class="avatars"></div>
+        </fieldset>
+        <button id="create" class="button primary" type="button">Создать комнату <span aria-hidden="true">🚀</span></button>
+        <div class="join-row">
+          <div>
+            <label for="room-code">Код комнаты</label>
+            <input id="room-code" placeholder="Например, P7RT4BH2" maxlength="8" autocomplete="off" spellcheck="false">
+          </div>
+          <button id="join" class="button secondary" type="submit">Войти</button>
+        </div>
+        <p id="entry-error" class="message error" role="status" hidden></p>
+      </form>
+    </section>
+
+    <section id="lobby" hidden>
+      <div class="section-head lobby-head">
+        <div>
+          <span class="waiting-chip"><i aria-hidden="true"></i> Комната ожидания</span>
+          <h1>Лобби игры <span aria-hidden="true">🎨</span></h1>
+          <p id="lobby-caption"></p>
+        </div>
+        <div class="lobby-counter"><span>Игроки</span><output id="player-count" aria-label="Количество игроков"></output></div>
+      </div>
+      <div class="layout lobby-layout">
+        <div class="lobby-main">
+          <section class="card waiting-card">
+            <div class="card-heading"><h2>Участники</h2><span class="pill" id="lobby-capacity"></span></div>
+            <ul id="lobby-players" class="players"></ul>
+          </section>
+          <section class="card invite">
+            <label for="invite-link"><span aria-hidden="true">🔗</span> Ссылка для друзей</label>
+            <p class="fine">Отправьте ссылку друзьям в вашей Wi-Fi сети, чтобы они могли войти в лобби.</p>
+            <div class="input-action">
+              <input id="invite-link" readonly>
+              <button class="button secondary" id="copy" type="button">Копировать <span aria-hidden="true">📋</span></button>
+            </div>
+            <p id="copy-status" class="message" role="status" hidden></p>
+          </section>
+        </div>
+        <section class="card settings">
+          <div class="card-heading"><h2><span aria-hidden="true">⚙️</span> Настройки игры</h2><span class="role-chip" id="lobby-role"></span></div>
+          <fieldset>
+            <legend>Сложность слов</legend>
+            <div class="levels">
+              <label>
+                <span class="level-name"><i class="green-dot" aria-hidden="true"></i> Лёгкая</span>
+                <input type="radio" name="level" value="easy">
+                <small>Лес, флаг, озеро</small>
+              </label>
+              <label>
+                <span class="level-name"><i class="yellow-dot" aria-hidden="true"></i> Средняя</span>
+                <input type="radio" name="level" value="medium">
+                <small>Айфон, смарт-часы</small>
+              </label>
+            </div>
+          </fieldset>
+          <div class="rounds-setting">
+            <label for="rounds">Количество раундов</label>
+            <select id="rounds">
+              <option value="1">1 раунд</option><option value="2">2 раунда</option><option value="3">3 раунда</option>
+              <option value="4">4 раунда</option><option value="5">5 раундов</option>
+            </select>
+            <p class="fine">За один раунд каждый игрок рисует один раз.</p>
+          </div>
+          <div class="start-setting">
+            <button id="start" class="button start-button">Начать игру <span aria-hidden="true">🚀</span></button>
+            <p class="lobby-hint" id="lobby-minimum" hidden>Нужно минимум два игрока, чтобы начать партию.</p>
+            <p class="lobby-hint" id="lobby-wait" hidden>Ведущий настроит и начнёт игру.</p>
+            <p class="message error" id="lobby-error" role="status" hidden></p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="play" hidden>
+      <div class="section-head play-head">
+        <div>
+          <div id="turn-number" class="turn-number"></div>
+          <div class="play-heading"><h1 id="play-title"></h1><p id="play-caption"></p></div>
+        </div>
+        <div class="timer" id="timer">
+          <span class="timer-icon" aria-hidden="true">⏳</span>
+          <div><span>Осталось</span><output id="timer-value" aria-label="Оставшееся время"></output></div>
+        </div>
+      </div>
+
+      <div class="layout play-layout">
+        <div class="card board-card">
+          <div class="tool-row">
+            <div id="tools" class="tools" aria-label="Инструменты">
+              <div class="tool-modes">
+                <button class="tool active" id="pen" type="button" aria-pressed="true"><span aria-hidden="true">✏️</span> Карандаш</button>
+                <button class="tool" id="eraser" type="button" aria-pressed="false"><span aria-hidden="true">🩷</span> Ластик</button>
+              </div>
+              <div id="palette" class="palette" aria-label="Цвет кисти"></div>
+              <div class="tool-adjustments">
+                <label class="brush">Кисть <input type="range" id="brush" min="2" max="24" value="6" aria-label="Толщина кисти"></label>
+                <button class="tool clear-button" id="clear" type="button"><span aria-hidden="true">🗑️</span> Очистить</button>
+              </div>
+            </div>
+            <label class="resize">Холст
+              <input type="range" id="canvas-size" min="55" max="100" value="100" aria-label="Размер холста">
+              <output id="canvas-size-value" for="canvas-size">100%</output>
+            </label>
+          </div>
+          <div class="paper" id="paper">
+            <canvas id="canvas" width="1050" height="650" aria-label="Общий холст"></canvas>
+            <div class="paper-note" id="paper-note" hidden>
+              <span class="paper-icon" aria-hidden="true">✏️</span>
+              <strong id="paper-title"></strong>
+              <span id="paper-description"></span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side">
+          <section class="card action-card">
+            <h2><i class="pink-dot" aria-hidden="true"></i><span id="action-title"></span></h2>
+            <p id="action-caption" class="fine" hidden></p>
+            <div id="choices" class="choices" hidden></div>
+            <p id="current-word" class="word" hidden></p>
+            <button id="skip" class="button quiet" hidden>Пропустить ход <span aria-hidden="true">⏭️</span></button>
+            <button id="next" class="button secondary" hidden>Следующий ход</button>
+          </section>
+          <section class="card scoreboard">
+            <div class="card-heading"><h2>Счёт игроков <span aria-hidden="true">🏆</span></h2><span class="pill" id="score-count"></span></div>
+            <ul id="score-players" class="players"></ul>
+          </section>
+          <section class="card guess-card">
+            <h2><span aria-hidden="true">💬</span> Догадки</h2>
+            <p id="guess-caption" class="fine" hidden></p>
+            <form id="guess" class="input-action" hidden>
+              <input id="answer" aria-label="Ваша догадка" placeholder="Введите догадку…" maxlength="80" autocomplete="off">
+              <button class="button primary send-button" type="submit">Ответить</button>
+            </form>
+            <p class="message error" id="play-error" role="status" hidden></p>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="finished" class="card finished-card" hidden>
+      <h1>Игра окончена <span aria-hidden="true">🏆</span></h1>
+      <p id="winners"></p>
+      <ul id="final-players" class="players"></ul>
+      <button id="back-lobby" class="button primary" hidden>Вернуться в лобби</button>
+      <p id="end-wait" class="fine" hidden>Ведущий может снова открыть лобби.</p>
+      <p class="message error" id="end-error" role="status" hidden></p>
+    </section>
+  </main>
+</body>
+</html>
